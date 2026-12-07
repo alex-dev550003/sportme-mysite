@@ -134,6 +134,10 @@ async function parseOpenAIError(response: Response) {
 }
 
 export async function POST(request: Request) {
+  if (process.env.VERCEL_ENV === "preview") {
+    return NextResponse.json({ error: "AI chat is unavailable in preview." }, { status: 503 });
+  }
+
   try {
     if (!isAllowedOrigin(request)) {
       return NextResponse.json({ error: "Forbidden." }, { status: 403 });
