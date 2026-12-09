@@ -10,14 +10,14 @@ function load(relativePath, mocks = {}, cache = new Map()) {
   const file = path.resolve(root, relativePath);
   if (cache.has(file)) return cache.get(file);
   if (file.endsWith('.json')) return JSON.parse(fs.readFileSync(file, 'utf8'));
-  const module = { exports: {} };
-  cache.set(file, module.exports);
+  const compiledModule = { exports: {} };
+  cache.set(file, compiledModule.exports);
   const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true },
   }).outputText;
   vm.runInNewContext(code, {
-    exports: module.exports,
-    module,
+    exports: compiledModule.exports,
+    module: compiledModule,
     require: (name) => {
       if (name in mocks) return mocks[name];
       if (!name.startsWith('.')) return require(name);
@@ -25,7 +25,7 @@ function load(relativePath, mocks = {}, cache = new Map()) {
       return load(path.extname(target) ? target : target + '.ts', mocks, cache);
     },
   }, { filename: file });
-  return module.exports;
+  return compiledModule.exports;
 }
 
 const { languages, detectVisitorLanguage, languageFromLocale } = load('app/app/languages.ts');
