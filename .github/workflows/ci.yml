@@ -30,7 +30,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --no-audit
-      - run: npm run build
+      - run: npm run build -- --no-lint
 
   lint:
     runs-on: ubuntu-latest
