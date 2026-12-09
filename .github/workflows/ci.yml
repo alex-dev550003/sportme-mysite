@@ -30,8 +30,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --no-audit
-      # Next.js 15's embedded linter cannot load the flat config. The required lint job runs ESLint directly.
-      - run: npm run build -- --no-lint
+      - run: npm run build
 
   lint:
     runs-on: ubuntu-latest
