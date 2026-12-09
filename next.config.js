@@ -23,6 +23,8 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
+  // The CI lint job runs the flat ESLint config directly.
+  eslint: { ignoreDuringBuilds: true },
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [75, 95],
