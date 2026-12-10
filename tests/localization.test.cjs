@@ -61,11 +61,12 @@ test('player guide has complete localized content for every site language', () =
 test('updated manager setup instructions are translated in every additional language', () => {
   for (const { code } of languages.filter(({ code }) => !['RO', 'EN'].includes(code))) {
     for (const key of [
-      'Set up your first sports venue in 5 steps.',
+      'Set up your first sports venue in 4 steps.',
       'Open or resume the setup guide from your dashboard.',
       'Enter the venue name, address, city, county or region and country, then mark its exact position on the map.',
       'slot price in the venue’s currency',
-      'After publishing, the venue is visible in SportMe Player. Players can book in the app when app bookings are enabled for the venue; otherwise, they can contact you by phone.',
+      'You can publish each court from the Sports venues and areas menu. Players can book in the app when app bookings are enabled for the venue; otherwise, they can contact you by phone.',
+      'Turn on Publish online on a court card to show that court in SportMe Player. Turn it off to hide the court.',
     ]) {
       assert.notEqual(translateDocumentText(key, code), key, `${code}: untranslated manager correction`);
     }
@@ -129,7 +130,7 @@ test('each added language covers public UI, guides, legal text, Romanian FAQ and
       assert.ok(page[code].title && page[code].description);
       assert.notEqual(page[code].description, page.EN.description);
     }
-    for (const key of ['Check contact details', 'Google Play subscriptions are being prepared for the Android app. This option will be available after the version that includes it is released.']) {
+    for (const key of ['Sports venue details', 'Enter the sports venue name, contact person, phone number and email address.', 'Google Play subscriptions are being prepared for the Android app. This option will be available after the version that includes it is released.']) {
       assert.notEqual(translateDocumentText(key, code), key, `${code}: untranslated guide`);
     }
     for (const [key, value] of Object.entries(dictionary.english)) {
