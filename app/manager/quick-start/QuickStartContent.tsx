@@ -71,7 +71,7 @@ const copy: Record<BaseLanguageKey, QuickStartCopy> = {
       eyebrow: "SPORTME MANAGER",
       title: "Quick Start SportMe Manager",
       subtitle: "Configurează baza sportivă și învață să gestionezi rezervările în câteva minute.",
-      body: "De la datele de contact si publicarea bazei sportive pana la rezervari, notificari si administrarea zonelor sportive.",
+      body: "De la datele de contact și publicarea terenurilor până la rezervări, notificări și administrarea zonelor sportive.",
     },
     intro: {
       eyebrow: "Introducere",
@@ -81,9 +81,9 @@ const copy: Record<BaseLanguageKey, QuickStartCopy> = {
     },
     sections: {
       setupEyebrow: "Configurare inițială",
-      setupTitle: "Configurează prima bază sportivă în 5 pași.",
+      setupTitle: "Configurează prima bază sportivă în 4 pași.",
       setupDoneTitle: "Configurarea este gata!",
-      setupDoneBody: "După publicare, baza este vizibilă în SportMe Player. Jucătorii pot rezerva din aplicație când această funcție este activă pentru bază; în caz contrar, te pot contacta telefonic.",
+      setupDoneBody: "Poți publica fiecare teren din meniul «Baze și zone sportive». Jucătorii pot rezerva din aplicație când această funcție este activă pentru bază; în caz contrar, te pot contacta telefonic.",
       bookingsEyebrow: "Rezervări",
       bookingsTitle: "Gestionarea rezervărilor",
       locationsEyebrow: "Baze și zone sportive",
@@ -118,18 +118,15 @@ const copy: Record<BaseLanguageKey, QuickStartCopy> = {
     setupSteps: [
       {
         step: 1,
-        title: "Verifica datele de contact",
-        body: [
-          "Verifica numele persoanei de contact, telefonul si adresa de email folosite pentru administrarea bazei sportive.",
-        ],
-        notes: [{ title: "Pont", body: "Pastreaza datele de contact actualizate, pentru ca echipa SportMe sa te poata contacta in legatura cu baza sportiva." }],
+        title: "Detalii bază sportivă",
+        body: ["Completează numele bazei sportive, persoana de contact, telefonul și adresa de email."],
       },
       {
         step: 2,
         title: "Creează baza sportivă",
         body: [
           "Adaugă baza sportivă în care funcționează zonele tale rezervabile.",
-          "Completează numele bazei, adresa, localitatea, județul sau regiunea și țara, apoi marchează poziția exactă pe hartă.",
+          "Verifică numele bazei, completează adresa, localitatea, județul sau regiunea și țara, apoi marchează poziția exactă pe hartă.",
         ],
         notes: [{ title: "Pont", body: "Poziționarea corectă pe hartă îi ajută pe jucători să găsească mai ușor baza sportivă." }],
       },
@@ -155,16 +152,6 @@ const copy: Record<BaseLanguageKey, QuickStartCopy> = {
           { title: "Exemplu", body: "Pentru program 10:00-20:00 și intervale de 60 de minute, SportMe generează automat intervalele disponibile pentru rezervare." },
           { title: "Pont", body: "Programul și prețurile pot fi modificate ulterior." },
         ],
-      },
-      {
-        step: 5,
-        title: "Verifică și publică baza",
-        body: [
-          "Înainte de publicare, verifică dacă toate etapele sunt finalizate.",
-          "Dacă totul este corect, apasă „Publică online”.",
-          "După publicare, baza este vizibilă în SportMe Player. Jucătorii pot rezerva din aplicație când această funcție este activă pentru bază; în caz contrar, te pot contacta telefonic.",
-        ],
-        notes: [{ title: "Important", body: "Echipa SportMe poate verifica informațiile introduse și poate contacta managerul dacă sunt necesare corecții." }],
       },
     ],
     bookingBlocks: [
@@ -251,8 +238,11 @@ const copy: Record<BaseLanguageKey, QuickStartCopy> = {
     locationBlocks: [
       {
         title: "Baze și zone sportive",
-        body: ["Din meniul „Baze și zone sportive” poți administra infrastructura disponibilă pentru rezervări."],
-        bullets: ["adăuga baze sportive", "edita baze existente", "elimina baze", "publica sau retrage baze din online", "adăuga zone sportive", "edita zone sportive", "șterge zone sportive", "seta zile indisponibile"],
+        body: [
+          "Din meniul „Baze și zone sportive” poți administra infrastructura disponibilă pentru rezervări.",
+          "Activează „Publică online” pe cardul unui teren pentru a-l afișa în SportMe Player. Dezactivează comutatorul pentru a ascunde terenul.",
+        ],
+        bullets: ["adăuga baze sportive", "edita baze existente", "elimina baze", "adăuga zone sportive", "edita zone sportive", "șterge zone sportive", "seta zile indisponibile"],
       },
       { title: "Editează baza sportivă", body: ["Poți modifica numele bazei, adresa, site-ul web, localitatea, județul și poziția pe hartă.", "După modificare se apasă „Salvează”."] },
       {
@@ -302,9 +292,9 @@ const copy: Record<BaseLanguageKey, QuickStartCopy> = {
     },
     sections: {
       setupEyebrow: "Initial setup",
-      setupTitle: "Set up your first sports venue in 5 steps.",
+      setupTitle: "Set up your first sports venue in 4 steps.",
       setupDoneTitle: "Setup is complete!",
-      setupDoneBody: "After publishing, the venue is visible in SportMe Player. Players can book in the app when app bookings are enabled for the venue; otherwise, they can contact you by phone.",
+      setupDoneBody: "You can publish each court from the Sports venues and areas menu. Players can book in the app when app bookings are enabled for the venue; otherwise, they can contact you by phone.",
       bookingsEyebrow: "Bookings",
       bookingsTitle: "Managing bookings",
       locationsEyebrow: "Sports venues and areas",
@@ -339,11 +329,8 @@ const copy: Record<BaseLanguageKey, QuickStartCopy> = {
     setupSteps: [
       {
         step: 1,
-        title: "Check contact details",
-        body: [
-          "Check the contact person's name, phone number and email address used to manage the sports venue.",
-        ],
-        notes: [{ title: "Tip", body: "Keep contact details up to date so the SportMe team can contact you about your sports venue." }],
+        title: "Sports venue details",
+        body: ["Enter the sports venue name, contact person, phone number and email address."],
       },
       {
         step: 2,
@@ -367,12 +354,6 @@ const copy: Record<BaseLanguageKey, QuickStartCopy> = {
         body: ["Set when the sports area is available for bookings and how much each slot costs."],
         bullets: ["operating days", "start time", "end time", "slot duration", "slot price in the venue’s currency"],
         notes: [{ title: "Example", body: "For a 10:00-20:00 schedule and 60-minute slots, SportMe automatically generates the available booking slots." }, { title: "Tip", body: "Schedule and pricing can be changed later." }],
-      },
-      {
-        step: 5,
-        title: "Review and publish the venue",
-        body: ["Before publishing, check that all steps are complete.", "If everything is correct, press “Publish online”.", "After publishing, the venue is visible in SportMe Player. Players can book in the app when app bookings are enabled for the venue; otherwise, they can contact you by phone."],
-        notes: [{ title: "Important", body: "The SportMe team may review the information and contact the manager if corrections are needed." }],
       },
     ],
     bookingBlocks: [
@@ -448,8 +429,11 @@ const copy: Record<BaseLanguageKey, QuickStartCopy> = {
     locationBlocks: [
       {
         title: "Sports venues and sports areas",
-        body: ["From the “Sports venues and areas” menu, you can manage the infrastructure available for bookings."],
-        bullets: ["add sports venues", "edit existing venues", "remove venues", "publish or unpublish venues", "add sports areas", "edit sports areas", "delete sports areas", "set unavailable days"],
+        body: [
+          "From the “Sports venues and areas” menu, you can manage the infrastructure available for bookings.",
+          "Turn on Publish online on a court card to show that court in SportMe Player. Turn it off to hide the court.",
+        ],
+        bullets: ["add sports venues", "edit existing venues", "remove venues", "add sports areas", "edit sports areas", "delete sports areas", "set unavailable days"],
       },
       { title: "Edit the sports venue", body: ["You can change the venue name, address, website, city, county and map position.", "After making changes, press “Save”."] },
       {
