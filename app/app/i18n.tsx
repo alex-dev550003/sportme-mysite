@@ -9,6 +9,7 @@ import { translateText } from "./public-locales";
 type I18nContextValue = {
   language: LanguageKey;
   locale: string;
+  visitorCountry: string | null;
   setLanguage: (lang: LanguageKey) => void;
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
   text: (english: string, romanian?: string) => string;
@@ -28,7 +29,7 @@ function formatMessage(template: string, params?: Record<string, string | number
   return template.replace(/\{(\w+)\}/g, (_, key) => String(params[key] ?? ""));
 }
 
-export function I18nProvider({ children, initialLanguage }: { children: React.ReactNode; initialLanguage: LanguageKey }) {
+export function I18nProvider({ children, initialLanguage, visitorCountry }: { children: React.ReactNode; initialLanguage: LanguageKey; visitorCountry: string | null }) {
   const router = useRouter();
   const [language, setLanguageState] = useState<LanguageKey>(initialLanguage);
 
@@ -94,12 +95,13 @@ export function I18nProvider({ children, initialLanguage }: { children: React.Re
   const value = useMemo<I18nContextValue>(
     () => ({
       language,
+      visitorCountry,
       locale: languages.find((item) => item.code === language)!.locale,
       setLanguage,
       t,
       text,
     }),
-    [language, setLanguage, t, text]
+    [language, visitorCountry, setLanguage, t, text]
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

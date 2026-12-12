@@ -43,7 +43,7 @@ type SeoContentPageProps = {
 };
 
 export function SeoContentPage(props: SeoContentPageProps) {
-  const { language, text } = useI18n();
+  const { language, text, visitorCountry } = useI18n();
   const {
     eyebrow,
     title,
@@ -56,7 +56,7 @@ export function SeoContentPage(props: SeoContentPageProps) {
     showStoreCta = false,
   } = localizeContent(props, language, "romanian");
   const localizedFaqGroups = faqGroups.map(group => group.includeManagerPremium
-    ? { ...group, items: [...group.items, getManagerPremiumFaq(language)] }
+    ? { ...group, items: [...group.items, getManagerPremiumFaq(language, visitorCountry)] }
     : group);
   return (
     <main className="public-site public-dark min-h-screen text-white">

@@ -4,7 +4,7 @@ import Script from "next/script";
 import "./globals.css";
 import { Providers } from "./providers";
 import { GoogleAnalytics } from "./components/GoogleAnalytics";
-import { getServerLanguage } from "./app/server-language";
+import { getServerLanguage, getServerVisitorCountry } from "./app/server-language";
 import { languages } from "./app/languages";
 import { siteCopy } from "./app/seo-copy";
 
@@ -73,7 +73,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const bodyClassName = `${roboto.variable} antialiased`;
-  const language = await getServerLanguage();
+  const [language, visitorCountry] = await Promise.all([getServerLanguage(), getServerVisitorCountry()]);
 
   return (
     <html lang={language.toLowerCase()}>
@@ -101,7 +101,7 @@ export default async function RootLayout({
       </head>
       <body className={bodyClassName} style={{ fontFamily: 'var(--font-urbanist), ui-sans-serif, system-ui, sans-serif' }}>
         <GoogleAnalytics />
-        <Providers initialLanguage={language}>
+        <Providers initialLanguage={language} visitorCountry={visitorCountry}>
           <main className="min-h-screen">{children}</main>
         </Providers>
       </body>

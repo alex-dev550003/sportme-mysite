@@ -150,12 +150,33 @@ test('all 15 languages have flags and visitor language detection is unchanged', 
   assert.equal(detectVisitorLanguage('RO', ['tr-TR']), 'TR');
 });
 
-test('Manager Premium displays the approved prices separately for each store', () => {
-  for (const language of ['RO', 'EN', 'DE']) {
-    const prices = getManagerPremiumPrices(language);
-    assert.match(prices.googlePlay, language === 'RO' ? /28,80.*4,80/ : /28\.80.*4\.80/);
-    assert.match(prices.appStore, language === 'RO' ? /28,49.*4,79/ : /28\.49.*4\.79/);
-    assert.equal(getManagerPremiumFaq(language).answer, [prices.googlePlay, prices.appStore, prices.note].join(' '));
-    assert.doesNotMatch(getManagerPremiumFaq(language).answer, /12[.,]99|2[.,]99/);
+test('Manager Premium uses visitor country rather than site language for currency', () => {
+  for (const [language, country, play, apple] of [
+    ['RO', 'RO', /28,80 lei/, /28,49 lei/],
+    ['EN', 'RO', /28\.80 RON/, /28\.49 RON/],
+    ['RO', 'NL', /4,80 €/, /4,79 €/],
+    ['EN', 'nl', /4\.80 €/, /4\.79 €/],
+    ['EN', 'GB', /3\.80 GBP/, /3\.79 GBP/],
+    ['EN', 'IS', /4\.80 €/, /4\.79 USD/],
+    ['EN', 'SE', /54\.80 SEK/, /54 SEK/],
+  ]) {
+    const prices = getManagerPremiumPrices(language, country);
+    assert.match(prices.googlePlay, play);
+    assert.match(prices.appStore, apple);
+    const answer = getManagerPremiumFaq(language, country).answer;
+    assert.equal(answer, [prices.googlePlay, prices.appStore, prices.note].join(' '));
+    assert.doesNotMatch(answer, /12[.,]99|2[.,]99|in Romania|în România/);
   }
+});
+
+test('Manager Premium never guesses an unlisted storefront rate', () => {
+  for (const country of [null, '', 'US', 'XX', 'constructor']) {
+    const prices = getManagerPremiumPrices('RO', country);
+    assert.equal(prices.googlePlay, undefined);
+    assert.equal(prices.appStore, undefined);
+    assert.equal(getManagerPremiumFaq('RO', country).answer, prices.note);
+  }
+  const liechtenstein = getManagerPremiumPrices('EN', 'LI');
+  assert.match(liechtenstein.googlePlay, /3\.80 CHF/);
+  assert.equal(liechtenstein.appStore, undefined);
 });

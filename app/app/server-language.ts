@@ -20,3 +20,9 @@ export const getServerLanguage = cache(async (): Promise<LanguageKey> => {
 
   return detectVisitorLanguage(country, preferredLocales);
 });
+
+// Use the current request country, not UI language or a cookie from an earlier visit.
+export const getServerVisitorCountry = cache(async (): Promise<string | null> => {
+  const country = (await headers()).get("x-vercel-ip-country")?.toUpperCase();
+  return country && /^[A-Z]{2}$/.test(country) ? country : null;
+});

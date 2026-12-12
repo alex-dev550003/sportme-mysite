@@ -634,8 +634,8 @@ function SectionHeader({ id, eyebrow, title }: { id: string; eyebrow: string; ti
 }
 
 export function QuickStartContent() {
-  const { language, locale } = useI18n();
-  const premiumPrices = getManagerPremiumPrices(language);
+  const { language, locale, visitorCountry } = useI18n();
+  const premiumPrices = getManagerPremiumPrices(language, visitorCountry);
   const text = useMemo(() => localizeContent(copy[language === "RO" ? "RO" : "EN"], language), [language]);
   const structuredData = useMemo(
     () => ({
@@ -700,8 +700,8 @@ export function QuickStartContent() {
             <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#6aa7ff]">{text.sections.subscriptionEyebrow}</p>
             <h2 className="mt-3 text-3xl font-semibold leading-tight text-white md:text-4xl">{text.sections.subscriptionTitle}</h2>
             <div className="mt-5 space-y-3 text-base leading-7 text-white/72">
-              <p>{premiumPrices.googlePlay}</p>
-              <p>{premiumPrices.appStore}</p>
+              {premiumPrices.googlePlay && <p>{premiumPrices.googlePlay}</p>}
+              {premiumPrices.appStore && <p>{premiumPrices.appStore}</p>}
               <p>{premiumPrices.note}</p>
               {text.sections.subscriptionBody.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
