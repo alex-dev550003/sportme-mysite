@@ -32,7 +32,7 @@ const { languages, detectVisitorLanguage, languageFromLocale } = load('app/app/l
 const { translateText } = load('app/app/public-locales.ts');
 const { translateDocumentText } = load('app/app/content-locales.ts');
 const { siteCopy } = load('app/app/seo-copy.ts');
-const { getPublicMonthlyPremiumPrice } = load('lib/public-pricing.ts');
+const { getManagerPremiumPrices, getManagerPremiumFaq } = load('lib/public-pricing.ts');
 const newLanguages = ['PL', 'HU', 'CS', 'DA', 'SV', 'NO', 'IS', 'TR'];
 
 test('player guide has complete localized content for every site language', () => {
@@ -142,21 +142,20 @@ test('each added language covers public UI, guides, legal text, Romanian FAQ and
   }
 });
 
-test('all 15 languages have flags, and country pricing stays independent of language', () => {
+test('all 15 languages have flags and visitor language detection is unchanged', () => {
   assert.equal(languages.length, 15);
   for (const language of languages) for (const flag of language.flags) {
     assert.ok(fs.existsSync(path.join(root, `public/flags/${flag}.svg`)));
   }
-  const expected = {
-    RO: ['12,99', 'RON'], PL: ['12,99', 'PLN'], HU: ['999', 'HUF'], CZ: ['69,99', 'CZK'],
-    DK: ['19,99', 'DKK'], SE: ['32,99', 'SEK'], NO: ['29,99', 'NOK'], IS: ['399', 'ISK'],
-    CH: ['2,99', 'CHF'], GB: ['2,49', 'GBP'], TR: ['149,99', 'TRY'], DE: ['2,99', 'EUR'],
-  };
-  for (const [country, [amount, currency]] of Object.entries(expected)) {
-    const price = getPublicMonthlyPremiumPrice(country);
-    assert.equal(price.amount, amount);
-    assert.equal(price.currency, currency);
-  }
   assert.equal(detectVisitorLanguage('RO', ['tr-TR']), 'TR');
-  assert.equal(getPublicMonthlyPremiumPrice('RO').currency, 'RON');
+});
+
+test('Manager Premium displays the approved prices separately for each store', () => {
+  for (const language of ['RO', 'EN', 'DE']) {
+    const prices = getManagerPremiumPrices(language);
+    assert.match(prices.googlePlay, language === 'RO' ? /28,80.*4,80/ : /28\.80.*4\.80/);
+    assert.match(prices.appStore, language === 'RO' ? /28,49.*4,79/ : /28\.49.*4\.79/);
+    assert.equal(getManagerPremiumFaq(language).answer, [prices.googlePlay, prices.appStore, prices.note].join(' '));
+    assert.doesNotMatch(getManagerPremiumFaq(language).answer, /12[.,]99|2[.,]99/);
+  }
 });
