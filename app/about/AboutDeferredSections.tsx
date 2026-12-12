@@ -25,9 +25,9 @@ function PricingCheck() {
 }
 
 export default function AboutDeferredSections() {
-  const { t, text, language } = useI18n();
+  const { t, text, language, visitorCountry } = useI18n();
   const [accessTitle, setAccessTitle] = useState<string | null>(null);
-  const premiumPrices = getManagerPremiumPrices(language);
+  const premiumPrices = getManagerPremiumPrices(language, visitorCountry);
   const periodLabel = text("month", "luna");
   const freeFeatures = [
     text("Online venue listing", "Listare locație online"),
@@ -181,8 +181,8 @@ export default function AboutDeferredSections() {
                     </div>
                   ) : (
                     <div className="mt-4 space-y-2 text-sm leading-6">
-                      <p>{premiumPrices.googlePlay}</p>
-                      <p>{premiumPrices.appStore}</p>
+                      {premiumPrices.googlePlay && <p>{premiumPrices.googlePlay}</p>}
+                      {premiumPrices.appStore && <p>{premiumPrices.appStore}</p>}
                       <p>{premiumPrices.note}</p>
                     </div>
                   )}

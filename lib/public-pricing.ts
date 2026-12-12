@@ -1,32 +1,58 @@
-type StorePrices = { googlePlay: string; appStore: string; note: string };
+type StorePrices = { googlePlay?: string; appStore?: string; note: string };
+type Rate = readonly [amount: number, currency: string];
+type MarketRates = { googlePlay: Rate; appStore?: Rate };
 
-const prices = {
-  googlePlay: { ron: "28,80", eur: "4,80" },
-  appStore: { ron: "28,49", eur: "4,79" },
-} as const;
+// November 26 approved monthly storefront grids. Google Play prices are for new
+// purchases; Apple prices are saved rates, not a claim of public availability.
+const euroMarkets = new Set("AT BE BG CY HR EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES".split(" "));
+const euroRates: MarketRates = { googlePlay: [4.8, "EUR"], appStore: [4.79, "EUR"] };
+const localRates = new Map<string, MarketRates>([
+  ["RO", { googlePlay: [28.8, "RON"], appStore: [28.49, "RON"] }],
+  ["CZ", { googlePlay: [116.8, "CZK"], appStore: [115, "CZK"] }],
+  ["DK", { googlePlay: [35.8, "DKK"], appStore: [35, "DKK"] }],
+  ["CH", { googlePlay: [3.8, "CHF"], appStore: [3.8, "CHF"] }],
+  ["IS", { googlePlay: [4.8, "EUR"], appStore: [4.79, "USD"] }],
+  ["LI", { googlePlay: [3.8, "CHF"] }],
+  ["NO", { googlePlay: [50.8, "NOK"], appStore: [50, "NOK"] }],
+  ["PL", { googlePlay: [20.8, "PLN"], appStore: [20.49, "PLN"] }],
+  ["GB", { googlePlay: [3.8, "GBP"], appStore: [3.79, "GBP"] }],
+  ["SE", { googlePlay: [54.8, "SEK"], appStore: [54, "SEK"] }],
+  ["TR", { googlePlay: [268, "TRY"], appStore: [264.99, "TRY"] }],
+  ["HU", { googlePlay: [1790, "HUF"], appStore: [1790, "HUF"] }],
+]);
 
-export function getManagerPremiumPrices(language: string): StorePrices {
-  const { googlePlay, appStore } = prices;
-  if (language === "RO") {
-    return {
-      googlePlay: `Google Play (achiziții noi): ${googlePlay.ron} lei/lună în România sau ${googlePlay.eur} €/lună în țările cu tarif în euro.`,
-      appStore: `App Store (tarife salvate): ${appStore.ron} lei/lună în România sau ${appStore.eur} €/lună în țările cu tarif în euro. Versiunea iOS este în evaluare la Apple.`,
-      note: "Prețul local apare în magazin înainte de confirmarea achiziției.",
-    };
-  }
+function displayRate([amount, currency]: Rate, romanian: boolean) {
+  const digits = ["HUF", "TRY", "SEK"].includes(currency) && Number.isInteger(amount) ? 0 : 2;
+  const value = new Intl.NumberFormat(romanian ? "ro-RO" : "en-GB", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(amount);
+  const label = currency === "EUR" ? "€" : currency === "RON" && romanian ? "lei" : currency;
+  return `${value} ${label}/${romanian ? "lună" : "month"}`;
+}
 
-  const decimal = (amount: string) => amount.replace(",", ".");
+export function getManagerPremiumPrices(language: string, country?: string | null): StorePrices {
+  const romanian = language === "RO";
+  const market = country?.trim().toUpperCase() ?? "";
+  const rates = euroMarkets.has(market) ? euroRates : localRates.get(market);
+  const note = romanian
+    ? "Prețul final apare în magazin înainte de confirmarea achiziției."
+    : "The final price appears in the store before you confirm your purchase.";
+  if (!rates) return { note };
+
   return {
-    googlePlay: `Google Play (new purchases): RON ${decimal(googlePlay.ron)}/month in Romania or €${decimal(googlePlay.eur)}/month in countries priced in euros.`,
-    appStore: `App Store (saved prices): RON ${decimal(appStore.ron)}/month in Romania or €${decimal(appStore.eur)}/month in countries priced in euros. The iOS version is under Apple review.`,
-    note: "The local price appears in the store before you confirm your purchase.",
+    googlePlay: `${romanian ? "Google Play (achiziții noi)" : "Google Play (new purchases)"}: ${displayRate(rates.googlePlay, romanian)}.`,
+    appStore: rates.appStore
+      ? `${romanian ? "App Store (tarif salvat)" : "App Store (saved price)"}: ${displayRate(rates.appStore, romanian)}. ${romanian ? "Versiunea iOS este în evaluare la Apple." : "The iOS version is under Apple review."}`
+      : undefined,
+    note,
   };
 }
 
-export function getManagerPremiumFaq(language: string) {
-  const { googlePlay, appStore, note } = getManagerPremiumPrices(language);
+export function getManagerPremiumFaq(language: string, country?: string | null) {
+  const { googlePlay, appStore, note } = getManagerPremiumPrices(language, country);
   return {
     question: language === "RO" ? "Cât costă SportMe Manager Premium?" : "How much does SportMe Manager Premium cost?",
-    answer: [googlePlay, appStore, note].join(" "),
+    answer: [googlePlay, appStore, note].filter(Boolean).join(" "),
   };
 }

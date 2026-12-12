@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SeoContentPage, type SeoFaqItem } from "../components/SeoContentPage";
-import { getServerLanguage } from "../app/server-language";
+import { getServerLanguage, getServerVisitorCountry } from "../app/server-language";
 import { makePageMetadata } from "../app/seo-copy";
 import { translateDocumentText } from "../app/content-locales";
 import { languages } from "../app/languages";
@@ -47,7 +47,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }, canonical);
 }
 
-function getStructuredData(language: Awaited<ReturnType<typeof getServerLanguage>>) {
+function getStructuredData(language: Awaited<ReturnType<typeof getServerLanguage>>, visitorCountry: string | null) {
   const localize = (value: string) => translateDocumentText(value, language, "romanian");
   return [
   {
@@ -69,7 +69,7 @@ function getStructuredData(language: Awaited<ReturnType<typeof getServerLanguage
     mainEntity: [...faqItems.map(item => ({
       question: localize(item.question),
       answer: localize(item.answer),
-    })), getManagerPremiumFaq(language)].map(item => ({
+    })), getManagerPremiumFaq(language, visitorCountry)].map(item => ({
       "@type": "Question",
       name: item.question,
       acceptedAnswer: { "@type": "Answer", text: item.answer },
@@ -79,10 +79,10 @@ function getStructuredData(language: Awaited<ReturnType<typeof getServerLanguage
 }
 
 export default async function SoftwareManagementBazeSportivePage() {
-  const language = await getServerLanguage();
+  const [language, visitorCountry] = await Promise.all([getServerLanguage(), getServerVisitorCountry()]);
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(getStructuredData(language)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(getStructuredData(language, visitorCountry)) }} />
       <SeoContentPage
         eyebrow="SportMe Manager"
         title="Administrează baza sportivă mai simplu cu SportMe Manager"
