@@ -67,6 +67,20 @@ export function AppShowcase({ language, availableImages, onOpenStart }: Props) {
       <button type="button" className="app-showcase-cta" onClick={onOpenStart}>
         <span>{text("Start now", "Începe acum")}</span><span aria-hidden="true">→</span>
       </button>
+      <a className="sportme-chat" href="https://chatgpt.com/b/sportme-booking" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+          <path d="M21 11.4c0 4.6-4 8.1-9 8.1-1.3 0-2.5-.2-3.6-.6L3 21l1.5-5.1A7.7 7.7 0 0 1 3 11.4c0-4.6 4-8.2 9-8.2s9 3.6 9 8.2Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+          <g fill="currentColor">
+            <circle cx="8" cy="11.5" r="1.16" />
+            <circle cx="12" cy="11.5" r="1.16" />
+            <circle cx="16" cy="11.5" r="1.16" />
+          </g>
+        </svg>
+        <span>{text("Ask SportMe in ChatGPT", "Întreabă SportMe în ChatGPT")}</span>
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M5 15 15 5M5.5 5H15v9.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </a>
     </div>
   );
 }
