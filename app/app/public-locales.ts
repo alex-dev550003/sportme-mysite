@@ -51,6 +51,7 @@ const messages: Record<string, readonly [string, string, string, string, string]
   "Sign up for free": ["Inscrivez-vous gratuitement", "Kostenlos registrieren", "Registrati gratis", "Regístrate gratis", "Registe-se gratuitamente"],
   "Start for free": ["Commencer gratuitement", "Kostenlos starten", "Inizia gratis", "Empieza gratis", "Começar grátis"],
   "Start now": ["Commencer maintenant", "Jetzt starten", "Inizia ora", "Empieza ahora", "Começar agora"],
+  "Ask SportMe in ChatGPT": ["Demandez à SportMe dans ChatGPT", "Frag SportMe in ChatGPT", "Chiedi a SportMe su ChatGPT", "Pregunta a SportMe en ChatGPT", "Pergunta ao SportMe no ChatGPT"],
   "THE APP FOR SPORTS VENUES": ["L’APPLICATION POUR LES CENTRES SPORTIFS", "DIE APP FÜR SPORTSTÄTTEN", "L’APP PER I CENTRI SPORTIVI", "LA APP PARA CENTROS DEPORTIVOS", "A APP PARA CENTROS DESPORTIVOS"],
   "Manage more simply.": ["Gérez plus simplement.", "Einfacher verwalten.", "Gestisci con semplicità.", "Gestiona más fácilmente.", "Gira com simplicidade."],
   "Grow with clarity.": ["Développez votre activité.", "Erfolgreicher wachsen.", "Fai crescere la tua attività.", "Haz crecer tu negocio.", "Faça crescer o seu negócio."],

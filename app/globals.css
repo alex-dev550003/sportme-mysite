@@ -2334,7 +2334,7 @@ body * {
   z-index: 1;
   width: min(100%, 1280px);
   margin-inline: auto;
-  padding: 96px 0 72px;
+  padding: 96px 0 32px;
   color: #121722;
 }
 
@@ -2667,6 +2667,37 @@ body * {
 .app-showcase-cta:hover { background: #e94800; box-shadow: 0 16px 34px rgba(255, 80, 0, 0.2); transform: translateY(-1px); }
 .app-showcase-cta > span:last-child { font-size: 25px; font-weight: 400; }
 
+.sportme-modern-home a.sportme-chat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  gap: 10px;
+  margin: 16px auto 0;
+  padding: 11px 19px;
+  box-sizing: border-box;
+  min-height: 48px;
+  line-height: 1.3;
+  text-align: center;
+  font-weight: 600;
+  font-size: 16px;
+  color: #182538;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid #cdd4df;
+  border-radius: 99px;
+  box-shadow: 0 3px 10px #1b273309;
+  transition: background .16s, border-color .16s;
+}
+
+.sportme-chat > span { text-wrap: balance; }
+.sportme-chat svg { flex: none; }
+.sportme-chat svg:first-child { color: #0d64d8; }
+.sportme-chat svg:last-child { color: #586579; }
+.sportme-modern-home a.sportme-chat:hover { border-color: #86ace1; background: #f6faff; }
+.sportme-modern-home a.sportme-chat:focus-visible { outline: 3px solid #0d64d8; outline-offset: 3px; }
+
 @keyframes showcase-enter {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
@@ -2685,18 +2716,19 @@ body * {
 }
 
 @media (max-width: 767px) {
-  .app-showcase-shell { padding-top: 64px; padding-bottom: 16px; }
+  .app-showcase-shell { padding-top: 64px; padding-bottom: 24px; }
   .app-showcase-features.is-manager { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
   .app-showcase-features.is-manager .app-showcase-feature { flex-direction: row; text-align: left; }
   .app-showcase-features.is-manager .app-showcase-feature:first-child { justify-content: flex-start; padding-left: 20px; }
   .app-showcase-features.is-manager .app-showcase-feature:nth-child(2) { justify-content: flex-start; gap: 4px; }
   .app-showcase-features.is-manager .app-showcase-feature:nth-child(3) { display: none; }
   .app-showcase-cta { min-height: 48px; margin-top: 14px; border-radius: 18px; font-size: 16px; }
+  .sportme-modern-home a.sportme-chat { min-height: 46px; font-size: 15px; padding: 10px 15px; gap: 8px; margin-top: 12px; }
   #sectiunea-2 { padding-top: 16px; }
 }
 
 @media (min-width: 768px) {
-  .app-showcase-shell { padding-top: 132px; padding-bottom: 56px; }
+  .app-showcase-shell { padding-top: 132px; }
   .app-showcase-intro { text-align: center; margin-inline: auto; }
   .app-showcase-title { font-size: 42px; }
   .app-showcase-subtitle { margin-inline: auto; }
@@ -2716,7 +2748,7 @@ body * {
 @media (min-width: 1024px) {
   .sportme-modern-home.app-showcase-hero,
   .sportme-modern-home.app-showcase-hero > .relative { min-height: auto !important; }
-  .app-showcase-shell { padding-top: 120px; padding-bottom: 40px; }
+  .app-showcase-shell { padding-top: 120px; }
   .app-showcase-intro { max-width: 760px; }
   .app-showcase-eyebrow { font-size: 13px; }
   .app-showcase-title { font-size: 44px; line-height: 0.98; }
@@ -2745,6 +2777,10 @@ body * {
   .app-showcase-slide,
   .app-showcase-tab,
   .app-showcase-dots button,
-  .app-showcase-cta { transition: none; }
+  .app-showcase-cta, .sportme-modern-home a.sportme-chat { transition: none; }
+}
+
+@media (max-width: 365px) {
+  .sportme-modern-home a.sportme-chat { font-size: 14px; gap: 6px; padding-inline: 10px; }
 }
 
