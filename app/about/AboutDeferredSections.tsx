@@ -180,10 +180,9 @@ export default function AboutDeferredSections() {
                       <span className="pricing-plan-period">/{periodLabel}</span>
                     </div>
                   ) : (
-                    <div className="mt-4 space-y-2 text-sm leading-6">
-                      {premiumPrices.googlePlay && <p>{premiumPrices.googlePlay}</p>}
-                      {premiumPrices.appStore && <p>{premiumPrices.appStore}</p>}
-                      <p>{premiumPrices.note}</p>
+                    <div className="pricing-plan-price-row">
+                      <span className="pricing-plan-price">{premiumPrices.amount}</span>
+                      <span className="pricing-plan-period">/{premiumPrices.period}</span>
                     </div>
                   )}
                   <button type="button" onClick={() => setAccessTitle(plan.variant === "free" ? text("Start for FREE", "Începe GRATUIT") : text("Try for free - 30 days", "Testează gratuit - 30 zile"))} className="pricing-plan-button">

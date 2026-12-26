@@ -1,58 +1,46 @@
-type StorePrices = { googlePlay?: string; appStore?: string; note: string };
-type Rate = readonly [amount: number, currency: string];
-type MarketRates = { googlePlay: Rate; appStore?: Rate };
+// The public site advertises one monthly Premium reference price in EUR.
+// Actual checkout currency and billing are handled separately by each provider.
+const monthlyPriceEUR = 6.90;
 
-// November 26 approved monthly storefront grids. Google Play prices are for new
-// purchases; Apple prices are saved rates, not a claim of public availability.
-const euroMarkets = new Set("AT BE BG CY HR EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES".split(" "));
-const euroRates: MarketRates = { googlePlay: [4.8, "EUR"], appStore: [4.79, "EUR"] };
-const localRates = new Map<string, MarketRates>([
-  ["RO", { googlePlay: [28.8, "RON"], appStore: [28.49, "RON"] }],
-  ["CZ", { googlePlay: [116.8, "CZK"], appStore: [115, "CZK"] }],
-  ["DK", { googlePlay: [35.8, "DKK"], appStore: [35, "DKK"] }],
-  ["CH", { googlePlay: [3.8, "CHF"], appStore: [3.8, "CHF"] }],
-  ["IS", { googlePlay: [4.8, "EUR"], appStore: [4.79, "USD"] }],
-  ["LI", { googlePlay: [3.8, "CHF"] }],
-  ["NO", { googlePlay: [50.8, "NOK"], appStore: [50, "NOK"] }],
-  ["PL", { googlePlay: [20.8, "PLN"], appStore: [20.49, "PLN"] }],
-  ["GB", { googlePlay: [3.8, "GBP"], appStore: [3.79, "GBP"] }],
-  ["SE", { googlePlay: [54.8, "SEK"], appStore: [54, "SEK"] }],
-  ["TR", { googlePlay: [268, "TRY"], appStore: [264.99, "TRY"] }],
-  ["HU", { googlePlay: [1790, "HUF"], appStore: [1790, "HUF"] }],
-]);
+const pricingCopy = {
+  RO: ["ro-RO", "lună", "Cât costă SportMe Manager Premium?"],
+  EN: ["en-GB", "month", "How much does SportMe Manager Premium cost?"],
+  FR: ["fr-FR", "mois", "Combien coûte SportMe Manager Premium ?"],
+  DE: ["de-DE", "Monat", "Wie viel kostet SportMe Manager Premium?"],
+  IT: ["it-IT", "mese", "Quanto costa SportMe Manager Premium?"],
+  ES: ["es-ES", "mes", "¿Cuánto cuesta SportMe Manager Premium?"],
+  PT: ["pt-PT", "mês", "Quanto custa o SportMe Manager Premium?"],
+  PL: ["pl-PL", "miesiąc", "Ile kosztuje SportMe Manager Premium?"],
+  HU: ["hu-HU", "hó", "Mennyibe kerül a SportMe Manager Premium?"],
+  CS: ["cs-CZ", "měsíc", "Kolik stojí SportMe Manager Premium?"],
+  DA: ["da-DK", "måned", "Hvad koster SportMe Manager Premium?"],
+  SV: ["sv-SE", "månad", "Vad kostar SportMe Manager Premium?"],
+  NO: ["nb-NO", "måned", "Hva koster SportMe Manager Premium?"],
+  IS: ["is-IS", "mánuður", "Hvað kostar SportMe Manager Premium?"],
+  TR: ["tr-TR", "ay", "SportMe Manager Premium ne kadar?"],
+} as const;
 
-function displayRate([amount, currency]: Rate, romanian: boolean) {
-  const digits = ["HUF", "TRY", "SEK"].includes(currency) && Number.isInteger(amount) ? 0 : 2;
-  const value = new Intl.NumberFormat(romanian ? "ro-RO" : "en-GB", {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  }).format(amount);
-  const label = currency === "EUR" ? "€" : currency === "RON" && romanian ? "lei" : currency;
-  return `${value} ${label}/${romanian ? "lună" : "month"}`;
+function getPricingCopy(language: string) {
+  return Object.prototype.hasOwnProperty.call(pricingCopy, language)
+    ? pricingCopy[language as keyof typeof pricingCopy]
+    : pricingCopy.EN;
 }
 
-export function getManagerPremiumPrices(language: string, country?: string | null): StorePrices {
-  const romanian = language === "RO";
-  const market = country?.trim().toUpperCase() ?? "";
-  const rates = euroMarkets.has(market) ? euroRates : localRates.get(market);
-  const note = romanian
-    ? "Prețul final apare în magazin înainte de confirmarea achiziției."
-    : "The final price appears in the store before you confirm your purchase.";
-  if (!rates) return { note };
+export function getManagerPremiumPrices(language: string, country?: string | null) {
+  // Retain the existing public API; location no longer changes the advertised price.
+  void country;
+  const [locale, period] = getPricingCopy(language);
+  const amount = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(monthlyPriceEUR);
 
-  return {
-    googlePlay: `${romanian ? "Google Play (achiziții noi)" : "Google Play (new purchases)"}: ${displayRate(rates.googlePlay, romanian)}.`,
-    appStore: rates.appStore
-      ? `${romanian ? "App Store (tarif salvat)" : "App Store (saved price)"}: ${displayRate(rates.appStore, romanian)}. ${romanian ? "Versiunea iOS este în evaluare la Apple." : "The iOS version is under Apple review."}`
-      : undefined,
-    note,
-  };
+  return { price: `${amount} €/${period}`, amount: `${amount} €`, period };
 }
 
 export function getManagerPremiumFaq(language: string, country?: string | null) {
-  const { googlePlay, appStore, note } = getManagerPremiumPrices(language, country);
   return {
-    question: language === "RO" ? "Cât costă SportMe Manager Premium?" : "How much does SportMe Manager Premium cost?",
-    answer: [googlePlay, appStore, note].filter(Boolean).join(" "),
+    question: getPricingCopy(language)[2],
+    answer: getManagerPremiumPrices(language, country).price,
   };
 }

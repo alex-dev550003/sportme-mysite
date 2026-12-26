@@ -150,33 +150,18 @@ test('all 15 languages have flags and visitor language detection is unchanged', 
   assert.equal(detectVisitorLanguage('RO', ['tr-TR']), 'TR');
 });
 
-test('Manager Premium uses visitor country rather than site language for currency', () => {
-  for (const [language, country, play, apple] of [
-    ['RO', 'RO', /28,80 lei/, /28,49 lei/],
-    ['EN', 'RO', /28\.80 RON/, /28\.49 RON/],
-    ['RO', 'NL', /4,80 €/, /4,79 €/],
-    ['EN', 'nl', /4\.80 €/, /4\.79 €/],
-    ['EN', 'GB', /3\.80 GBP/, /3\.79 GBP/],
-    ['EN', 'IS', /4\.80 €/, /4\.79 USD/],
-    ['EN', 'SE', /54\.80 SEK/, /54 SEK/],
-  ]) {
-    const prices = getManagerPremiumPrices(language, country);
-    assert.match(prices.googlePlay, play);
-    assert.match(prices.appStore, apple);
-    const answer = getManagerPremiumFaq(language, country).answer;
-    assert.equal(answer, [prices.googlePlay, prices.appStore, prices.note].join(' '));
-    assert.doesNotMatch(answer, /12[.,]99|2[.,]99|in Romania|în România/);
+test('Manager Premium advertises a single EUR price in all 15 languages and markets', () => {
+  for (const { code } of languages) {
+    for (const country of ['RO', 'NL', 'GB', 'US', 'IS', 'LI', 'TR', null, '', 'XX']) {
+      const prices = getManagerPremiumPrices(code, country);
+      assert.match(prices.price, /6[.,]90 €\/.+/);
+      assert.equal(prices.price, getManagerPremiumPrices(code, null).price);
+      assert.equal(prices.googlePlay, undefined);
+      assert.equal(prices.appStore, undefined);
+      assert.equal(getManagerPremiumFaq(code, country).answer, prices.price);
+    }
   }
-});
-
-test('Manager Premium never guesses an unlisted storefront rate', () => {
-  for (const country of [null, '', 'US', 'XX', 'constructor']) {
-    const prices = getManagerPremiumPrices('RO', country);
-    assert.equal(prices.googlePlay, undefined);
-    assert.equal(prices.appStore, undefined);
-    assert.equal(getManagerPremiumFaq('RO', country).answer, prices.note);
-  }
-  const liechtenstein = getManagerPremiumPrices('EN', 'LI');
-  assert.match(liechtenstein.googlePlay, /3\.80 CHF/);
-  assert.equal(liechtenstein.appStore, undefined);
+  assert.equal(getManagerPremiumPrices('RO', 'RO').price, '6,90 €/lună');
+  assert.equal(getManagerPremiumPrices('EN', 'RO').price, '6.90 €/month');
+  assert.equal(getManagerPremiumPrices('constructor', 'XX').price, '6.90 €/month');
 });
