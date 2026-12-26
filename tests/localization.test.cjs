@@ -150,33 +150,84 @@ test('all 15 languages have flags and visitor language detection is unchanged', 
   assert.equal(detectVisitorLanguage('RO', ['tr-TR']), 'TR');
 });
 
-test('Manager Premium uses visitor country rather than site language for currency', () => {
-  for (const [language, country, play, apple] of [
-    ['RO', 'RO', /28,80 lei/, /28,49 lei/],
-    ['EN', 'RO', /28\.80 RON/, /28\.49 RON/],
-    ['RO', 'NL', /4,80 €/, /4,79 €/],
-    ['EN', 'nl', /4\.80 €/, /4\.79 €/],
-    ['EN', 'GB', /3\.80 GBP/, /3\.79 GBP/],
-    ['EN', 'IS', /4\.80 €/, /4\.79 USD/],
-    ['EN', 'SE', /54\.80 SEK/, /54 SEK/],
-  ]) {
-    const prices = getManagerPremiumPrices(language, country);
-    assert.match(prices.googlePlay, play);
-    assert.match(prices.appStore, apple);
-    const answer = getManagerPremiumFaq(language, country).answer;
-    assert.equal(answer, [prices.googlePlay, prices.appStore, prices.note].join(' '));
-    assert.doesNotMatch(answer, /12[.,]99|2[.,]99|in Romania|în România/);
+test('Manager Premium advertises a single EUR price in all 15 languages and markets', () => {
+  for (const { code } of languages) {
+    for (const country of ['RO', 'NL', 'GB', 'US', 'IS', 'LI', 'TR', null, '', 'XX']) {
+      const prices = getManagerPremiumPrices(code, country);
+      assert.match(prices.price, /6[.,]90 €\/.+/);
+      assert.equal(prices.price, getManagerPremiumPrices(code, null).price);
+      assert.equal(prices.googlePlay, undefined);
+      assert.equal(prices.appStore, undefined);
+      assert.equal(getManagerPremiumFaq(code, country).answer, prices.price);
+    }
+  }
+  assert.equal(getManagerPremiumPrices('RO', 'RO').price, '6,90 €/lună');
+  assert.equal(getManagerPremiumPrices('EN', 'RO').price, '6.90 €/month');
+  assert.equal(getManagerPremiumPrices('constructor', 'XX').price, '6.90 €/month');
+});
+
+test('ECB reference data is parsed and only valid recent rates are used', () => {
+  const { parseEcbRates, getCountryCurrency, getExchangeRateCycle, isRecentRateDate } = load('lib/public-exchange-rates.ts');
+  const date = new Date().toISOString().slice(0, 10);
+  const snapshot = parseEcbRates(`<Cube><Cube time='${date}'><Cube currency='RON' rate='5.30'/><Cube rate="0.84" currency="GBP"/><Cube currency='PLN' rate='4.4'/><Cube currency='HUF' rate='365'/><Cube currency='USD' rate='1.07'/><Cube currency='TRY' rate='0'/><Cube currency='BAD' rate='not-a-rate'/></Cube></Cube>`);
+  assert.equal(snapshot.date, date);
+  assert.equal(snapshot.rates.RON, 5.3);
+  assert.equal(snapshot.rates.GBP, 0.84);
+  assert.equal(snapshot.rates.TRY, undefined);
+  assert.equal(snapshot.rates.BAD, undefined);
+  assert.throws(() => parseEcbRates("<Cube/>"));
+  assert.throws(() => parseEcbRates("<Cube time='2026-02-31'><Cube currency='RON' rate='5'/></Cube>"));
+  assert.throws(() => parseEcbRates("<Cube time='2026-12-24'><Cube currency='RON' rate='0'/></Cube>"));
+  assert.equal(getCountryCurrency(' ro '), 'RON');
+  assert.equal(getCountryCurrency('BG'), undefined);
+  assert.equal(getCountryCurrency('DE'), undefined);
+  assert.equal(getCountryCurrency('constructor'), undefined);
+  assert.equal(getCountryCurrency('XX'), undefined);
+  assert.equal(isRecentRateDate('2026-12-24', new Date('2026-12-27T09:00:00Z')), true);
+  assert.equal(isRecentRateDate('2026-12-01', new Date('2026-12-27T09:00:00Z')), false);
+  assert.equal(isRecentRateDate('2026-12-28', new Date('2026-12-27T09:00:00Z')), false);
+  assert.equal(getExchangeRateCycle(new Date('2026-12-24T15:59:00Z')), '2026-12-23');
+  assert.equal(getExchangeRateCycle(new Date('2026-12-24T16:00:00Z')), '2026-12-24');
+  assert.equal(getExchangeRateCycle(new Date('2026-07-07T14:59:00Z')), '2026-07-06');
+  assert.equal(getExchangeRateCycle(new Date('2026-07-07T15:00:00Z')), '2026-07-07');
+  assert.equal(getManagerPremiumPrices('RO', 'RO', snapshot).price, '6,90 €/lună (≈ 36,57 lei)');
+  assert.equal(getManagerPremiumPrices('EN', 'RO', snapshot).price, '6.90 €/month (≈ 36.57 RON)');
+  assert.equal(getManagerPremiumPrices('EN', 'GB', snapshot).price, '6.90 €/month (≈ 5.80 GBP)');
+  assert.equal(getManagerPremiumPrices('EN', 'US', snapshot).price, '6.90 €/month (≈ 7.38 USD)');
+  for (const { code } of languages) {
+    for (const [country, currency] of [['RO', 'RON'], ['GB', 'GBP'], ['HU', 'HUF'], ['PL', 'PLN'], ['US', 'USD']]) {
+      const current = getManagerPremiumPrices(code, country, snapshot);
+      assert.match(current.price, /6[.,]90 €\/.+ \(≈ .+\)$/);
+      assert.ok(current.localEquivalent.endsWith(code === 'RO' && country === 'RO' ? 'lei' : currency));
+      assert.equal(getManagerPremiumFaq(code, country, snapshot).answer, current.price);
+    }
+    for (const country of ['DE', 'BG', 'TR', 'XX', null]) {
+      assert.equal(getManagerPremiumPrices(code, country, snapshot).price, getManagerPremiumPrices(code, null).price);
+    }
+    assert.equal(getManagerPremiumPrices(code, 'RO', { date: '2000-01-01', rates: { RON: 5.30 } }).localEquivalent, undefined);
+    assert.equal(getManagerPremiumPrices(code, 'RO', { date, rates: { RON: -5.30 } }).localEquivalent, undefined);
   }
 });
 
-test('Manager Premium never guesses an unlisted storefront rate', () => {
-  for (const country of [null, '', 'US', 'XX', 'constructor']) {
-    const prices = getManagerPremiumPrices('RO', country);
-    assert.equal(prices.googlePlay, undefined);
-    assert.equal(prices.appStore, undefined);
-    assert.equal(getManagerPremiumFaq('RO', country).answer, prices.note);
+test('Both SportMe iOS apps are live in the public download and access menus', () => {
+  const { appStoreUrls } = load('lib/public-app-links.ts');
+  assert.equal(appStoreUrls.manager, 'https://apps.apple.com/ro/app/sportme-manager/id6836846860');
+  assert.equal(appStoreUrls.player, 'https://apps.apple.com/ro/app/sportme-player/id6823907031');
+  for (const product of ['Manager', 'Player']) {
+    const source = fs.readFileSync(path.join(root, `app/components/${product}AccessModal.tsx`), 'utf8');
+    assert.match(source, new RegExp(`href: appStoreUrls\\.${product.toLowerCase()},\\s*status: \\{ label: t\\("about.cta.live"\\), tone: "live" \\}`));
+    assert.doesNotMatch(source, /about\.cta\.soon|disabled:\s*true/);
   }
-  const liechtenstein = getManagerPremiumPrices('EN', 'LI');
-  assert.match(liechtenstein.googlePlay, /3\.80 CHF/);
-  assert.equal(liechtenstein.appStore, undefined);
+  const platformModal = fs.readFileSync(path.join(root, 'app/components/PlatformDownloadModal.tsx'), 'utf8');
+  assert.match(platformModal, /card\.id === "apple" \? appStoreUrls\[audience\]/);
+  assert.doesNotMatch(platformModal, /available:\s*false|card\.available|text\("Soon"/);
+  const seoContent = fs.readFileSync(path.join(root, 'app/components/SeoContentPage.tsx'), 'utf8');
+  assert.match(seoContent, /href=\{appStoreUrls\.player\}/);
+  for (const { code } of languages) {
+    const platforms = translateText(code, '- Android, iOS, Web.', '- Android, iOS, Web.');
+    const published = translateText(code, 'Google Play, App Store, Web.', 'Google Play, App Store, Web.');
+    assert.match(platforms, /Android, iOS,/);
+    assert.match(published, /Google Play, App Store,/);
+    assert.doesNotMatch(platforms + published, /\([^)]*\)/);
+  }
 });

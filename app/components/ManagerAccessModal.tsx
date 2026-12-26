@@ -2,6 +2,7 @@
 
 import { useI18n } from "../app/i18n";
 import AccessChoiceModal from "./AccessChoiceModal";
+import { appStoreUrls } from "../../lib/public-app-links";
 
 type Props = {
   onClose: () => void;
@@ -37,8 +38,8 @@ export default function ManagerAccessModal({ onClose, adminUrl, managerPlayStore
               title: "App Store",
               eyebrow: text("Download on the", "Descarcă din"),
               icon: "appStore",
-              status: { label: t("about.cta.soon"), tone: "soon" },
-              disabled: true,
+              href: appStoreUrls.manager,
+              status: { label: t("about.cta.live"), tone: "live" },
             },
           ],
         },
