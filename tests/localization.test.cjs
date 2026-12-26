@@ -165,3 +165,46 @@ test('Manager Premium advertises a single EUR price in all 15 languages and mark
   assert.equal(getManagerPremiumPrices('EN', 'RO').price, '6.90 €/month');
   assert.equal(getManagerPremiumPrices('constructor', 'XX').price, '6.90 €/month');
 });
+
+test('ECB reference data is parsed and only valid recent rates are used', () => {
+  const { parseEcbRates, getCountryCurrency, getExchangeRateCycle, isRecentRateDate } = load('lib/public-exchange-rates.ts');
+  const date = new Date().toISOString().slice(0, 10);
+  const snapshot = parseEcbRates(`<Cube><Cube time='${date}'><Cube currency='RON' rate='5.30'/><Cube rate="0.84" currency="GBP"/><Cube currency='PLN' rate='4.4'/><Cube currency='HUF' rate='365'/><Cube currency='USD' rate='1.07'/><Cube currency='TRY' rate='0'/><Cube currency='BAD' rate='not-a-rate'/></Cube></Cube>`);
+  assert.equal(snapshot.date, date);
+  assert.equal(snapshot.rates.RON, 5.3);
+  assert.equal(snapshot.rates.GBP, 0.84);
+  assert.equal(snapshot.rates.TRY, undefined);
+  assert.equal(snapshot.rates.BAD, undefined);
+  assert.throws(() => parseEcbRates("<Cube/>"));
+  assert.throws(() => parseEcbRates("<Cube time='2026-02-31'><Cube currency='RON' rate='5'/></Cube>"));
+  assert.throws(() => parseEcbRates("<Cube time='2026-12-24'><Cube currency='RON' rate='0'/></Cube>"));
+  assert.equal(getCountryCurrency(' ro '), 'RON');
+  assert.equal(getCountryCurrency('BG'), undefined);
+  assert.equal(getCountryCurrency('DE'), undefined);
+  assert.equal(getCountryCurrency('constructor'), undefined);
+  assert.equal(getCountryCurrency('XX'), undefined);
+  assert.equal(isRecentRateDate('2026-12-24', new Date('2026-12-27T09:00:00Z')), true);
+  assert.equal(isRecentRateDate('2026-12-01', new Date('2026-12-27T09:00:00Z')), false);
+  assert.equal(isRecentRateDate('2026-12-28', new Date('2026-12-27T09:00:00Z')), false);
+  assert.equal(getExchangeRateCycle(new Date('2026-12-24T15:59:00Z')), '2026-12-23');
+  assert.equal(getExchangeRateCycle(new Date('2026-12-24T16:00:00Z')), '2026-12-24');
+  assert.equal(getExchangeRateCycle(new Date('2026-07-07T14:59:00Z')), '2026-07-06');
+  assert.equal(getExchangeRateCycle(new Date('2026-07-07T15:00:00Z')), '2026-07-07');
+  assert.equal(getManagerPremiumPrices('RO', 'RO', snapshot).price, '6,90 €/lună (≈ 36,57 lei)');
+  assert.equal(getManagerPremiumPrices('EN', 'RO', snapshot).price, '6.90 €/month (≈ 36.57 RON)');
+  assert.equal(getManagerPremiumPrices('EN', 'GB', snapshot).price, '6.90 €/month (≈ 5.80 GBP)');
+  assert.equal(getManagerPremiumPrices('EN', 'US', snapshot).price, '6.90 €/month (≈ 7.38 USD)');
+  for (const { code } of languages) {
+    for (const [country, currency] of [['RO', 'RON'], ['GB', 'GBP'], ['HU', 'HUF'], ['PL', 'PLN'], ['US', 'USD']]) {
+      const current = getManagerPremiumPrices(code, country, snapshot);
+      assert.match(current.price, /6[.,]90 €\/.+ \(≈ .+\)$/);
+      assert.ok(current.localEquivalent.endsWith(code === 'RO' && country === 'RO' ? 'lei' : currency));
+      assert.equal(getManagerPremiumFaq(code, country, snapshot).answer, current.price);
+    }
+    for (const country of ['DE', 'BG', 'TR', 'XX', null]) {
+      assert.equal(getManagerPremiumPrices(code, country, snapshot).price, getManagerPremiumPrices(code, null).price);
+    }
+    assert.equal(getManagerPremiumPrices(code, 'RO', { date: '2000-01-01', rates: { RON: 5.30 } }).localEquivalent, undefined);
+    assert.equal(getManagerPremiumPrices(code, 'RO', { date, rates: { RON: -5.30 } }).localEquivalent, undefined);
+  }
+});

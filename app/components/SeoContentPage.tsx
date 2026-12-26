@@ -5,6 +5,7 @@ import { localizeContent, translateDocumentText } from "../app/content-locales";
 import { PublicTopControls } from "./PublicTopControls";
 import { SiteFooter } from "./SiteFooter";
 import { getManagerPremiumFaq } from "../../lib/public-pricing";
+import { usePublicExchangeRates } from "../app/use-public-exchange-rates";
 
 export type SeoFaqItem = {
   question: string;
@@ -44,6 +45,7 @@ type SeoContentPageProps = {
 
 export function SeoContentPage(props: SeoContentPageProps) {
   const { language, text, visitorCountry } = useI18n();
+  const exchangeRates = usePublicExchangeRates(props.faqGroups.some(group => group.includeManagerPremium) ? visitorCountry : null);
   const {
     eyebrow,
     title,
@@ -56,7 +58,7 @@ export function SeoContentPage(props: SeoContentPageProps) {
     showStoreCta = false,
   } = localizeContent(props, language, "romanian");
   const localizedFaqGroups = faqGroups.map(group => group.includeManagerPremium
-    ? { ...group, items: [...group.items, getManagerPremiumFaq(language, visitorCountry)] }
+    ? { ...group, items: [...group.items, getManagerPremiumFaq(language, visitorCountry, exchangeRates)] }
     : group);
   return (
     <main className="public-site public-dark min-h-screen text-white">

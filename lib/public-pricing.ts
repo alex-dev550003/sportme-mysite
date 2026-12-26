@@ -1,3 +1,5 @@
+import { getLocalEquivalent, type ExchangeRates } from "./public-exchange-rates";
+
 // The public site advertises one monthly Premium reference price in EUR.
 // Actual checkout currency and billing are handled separately by each provider.
 const monthlyPriceEUR = 6.90;
@@ -26,21 +28,20 @@ function getPricingCopy(language: string) {
     : pricingCopy.EN;
 }
 
-export function getManagerPremiumPrices(language: string, country?: string | null) {
-  // Retain the existing public API; location no longer changes the advertised price.
-  void country;
+export function getManagerPremiumPrices(language: string, country?: string | null, snapshot?: ExchangeRates | null) {
   const [locale, period] = getPricingCopy(language);
   const amount = new Intl.NumberFormat(locale, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(monthlyPriceEUR);
 
-  return { price: `${amount} €/${period}`, amount: `${amount} €`, period };
+  const localEquivalent = getLocalEquivalent(monthlyPriceEUR, language, locale, country, snapshot);
+  return { price: `${amount} €/${period}${localEquivalent ? ` (${localEquivalent})` : ""}`, amount: `${amount} €`, period, localEquivalent };
 }
 
-export function getManagerPremiumFaq(language: string, country?: string | null) {
+export function getManagerPremiumFaq(language: string, country?: string | null, snapshot?: ExchangeRates | null) {
   return {
     question: getPricingCopy(language)[2],
-    answer: getManagerPremiumPrices(language, country).price,
+    answer: getManagerPremiumPrices(language, country, snapshot).price,
   };
 }

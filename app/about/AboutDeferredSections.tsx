@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useI18n } from "../app/i18n";
 import { SiteFooter } from "../components/SiteFooter";
 import { getManagerPremiumPrices } from "../../lib/public-pricing";
+import { usePublicExchangeRates } from "../app/use-public-exchange-rates";
 
 const ProductAccessFlow = dynamic(() => import("../components/ProductAccessFlow"), { ssr: false });
 
@@ -27,7 +28,8 @@ function PricingCheck() {
 export default function AboutDeferredSections() {
   const { t, text, language, visitorCountry } = useI18n();
   const [accessTitle, setAccessTitle] = useState<string | null>(null);
-  const premiumPrices = getManagerPremiumPrices(language, visitorCountry);
+  const exchangeRates = usePublicExchangeRates(visitorCountry);
+  const premiumPrices = getManagerPremiumPrices(language, visitorCountry, exchangeRates);
   const periodLabel = text("month", "luna");
   const freeFeatures = [
     text("Online venue listing", "Listare locație online"),
@@ -182,7 +184,7 @@ export default function AboutDeferredSections() {
                   ) : (
                     <div className="pricing-plan-price-row">
                       <span className="pricing-plan-price">{premiumPrices.amount}</span>
-                      <span className="pricing-plan-period">/{premiumPrices.period}</span>
+                      <span className="pricing-plan-period whitespace-normal">/{premiumPrices.period}{premiumPrices.localEquivalent && <span className="block font-normal">({premiumPrices.localEquivalent})</span>}</span>
                     </div>
                   )}
                   <button type="button" onClick={() => setAccessTitle(plan.variant === "free" ? text("Start for FREE", "Începe GRATUIT") : text("Try for free - 30 days", "Testează gratuit - 30 zile"))} className="pricing-plan-button">
