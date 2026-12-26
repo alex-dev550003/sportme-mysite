@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useI18n } from "../app/i18n";
+import { appStoreUrls } from "../../lib/public-app-links";
 
 type Props = {
   onClose: () => void;
@@ -48,9 +49,9 @@ export default function PlatformDownloadModal({ onClose, adminUrl, managerPlaySt
   }, [onClose]);
 
   const cards = [
-    { id: "apple" as const, title: "Apple", available: false },
-    { id: "android" as const, title: "Android", available: true },
-    { id: "browser" as const, title: text("Browser", "Browser"), available: true },
+    { id: "apple" as const, title: "Apple" },
+    { id: "android" as const, title: "Android" },
+    { id: "browser" as const, title: text("Browser", "Browser") },
   ];
 
   return (
@@ -70,18 +71,20 @@ export default function PlatformDownloadModal({ onClose, adminUrl, managerPlaySt
 
         <div id="platform-options" role="tabpanel" aria-labelledby={audience === "manager" ? "platform-manager-tab" : "platform-player-tab"} className="mx-auto mt-5 grid max-w-[430px] grid-cols-3 gap-2 sm:gap-3">
           {cards.map((card) => {
-            const href = card.id === "android" ? audience === "manager" ? managerPlayStoreUrl : playerPlayStoreUrl : audience === "manager" ? adminUrl : playerWebUrl;
-            const actionLabel = card.id === "android"
+            const href = card.id === "apple" ? appStoreUrls[audience] : card.id === "android" ? audience === "manager" ? managerPlayStoreUrl : playerPlayStoreUrl : audience === "manager" ? adminUrl : playerWebUrl;
+            const actionLabel = card.id === "apple"
+              ? `${text("Download on the", "Descarcă din")} App Store – ${audience === "manager" ? "SportMe Manager" : text("SportMe Player", "SportMe Jucător")}`
+              : card.id === "android"
               ? audience === "manager" ? text("Open Google Play for SportMe Manager", "Deschide Google Play pentru SportMe Manager") : text("Open Google Play for SportMe Player", "Deschide Google Play pentru SportMe Jucător")
               : audience === "manager" ? text("Open SportMe Manager in your browser", "Deschide SportMe Manager în browser") : text("Open SportMe Player in your browser", "Deschide SportMe Jucător în browser");
             return <section key={card.id} className="flex flex-col items-center py-3 text-center sm:py-4">
-              {card.available ? <a href={href} target="_blank" rel="noreferrer" aria-label={actionLabel} className="group relative flex h-20 w-20 items-center justify-center rounded-[22px] bg-white shadow-sm transition hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4b73ff] sm:h-24 sm:w-24">
+              <a href={href} target="_blank" rel="noreferrer" aria-label={actionLabel} className="group relative flex h-20 w-20 items-center justify-center rounded-[22px] bg-white shadow-sm transition hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4b73ff] sm:h-24 sm:w-24">
                 <span className="transition-opacity group-hover:opacity-0 group-focus-visible:opacity-0"><PlatformIcon platform={card.id} /></span>
                 <span className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-[22px] bg-white text-[#4b73ff] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"><DownloadIcon /></span>
                 <span className="pointer-events-none absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#4b73ff] shadow-sm sm:hidden"><DownloadIcon className="h-4 w-4" /></span>
-              </a> : <span className="flex h-20 w-20 items-center justify-center rounded-[22px] bg-white text-[#252a34] shadow-sm sm:h-24 sm:w-24"><PlatformIcon platform={card.id} /></span>}
+              </a>
               <h3 className="mt-3 text-base font-semibold text-[#1f211f]">{card.title}</h3>
-              {card.available ? <span className="mt-2 rounded-full bg-[#dff4e9] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#16814d]">{text("LIVE", "LIVE")}</span> : <span className="mt-2 rounded-full bg-[#eef2f6] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#68758a]">{text("Soon", "În curând")}</span>}
+              <span className="mt-2 rounded-full bg-[#dff4e9] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#16814d]">{text("LIVE", "LIVE")}</span>
             </section>;
           })}
         </div>

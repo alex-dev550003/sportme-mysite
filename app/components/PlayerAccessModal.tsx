@@ -2,6 +2,7 @@
 
 import { useI18n } from "../app/i18n";
 import AccessChoiceModal from "./AccessChoiceModal";
+import { appStoreUrls } from "../../lib/public-app-links";
 
 type Props = {
   onClose: () => void;
@@ -36,7 +37,7 @@ export default function PlayerAccessModal({ onClose, playerWebUrl, playerPlaySto
               title: "App Store",
               eyebrow: text("Download on the", "Descarcă din"),
               icon: "appStore",
-              href: "https://apps.apple.com/ro/app/sportme-player/id6823907031",
+              href: appStoreUrls.player,
               status: { label: t("about.cta.live"), tone: "live" },
             },
           ],

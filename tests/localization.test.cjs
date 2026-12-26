@@ -208,3 +208,26 @@ test('ECB reference data is parsed and only valid recent rates are used', () => 
     assert.equal(getManagerPremiumPrices(code, 'RO', { date, rates: { RON: -5.30 } }).localEquivalent, undefined);
   }
 });
+
+test('Both SportMe iOS apps are live in the public download and access menus', () => {
+  const { appStoreUrls } = load('lib/public-app-links.ts');
+  assert.equal(appStoreUrls.manager, 'https://apps.apple.com/ro/app/sportme-manager/id6836846860');
+  assert.equal(appStoreUrls.player, 'https://apps.apple.com/ro/app/sportme-player/id6823907031');
+  for (const product of ['Manager', 'Player']) {
+    const source = fs.readFileSync(path.join(root, `app/components/${product}AccessModal.tsx`), 'utf8');
+    assert.match(source, new RegExp(`href: appStoreUrls\\.${product.toLowerCase()},\\s*status: \\{ label: t\\("about.cta.live"\\), tone: "live" \\}`));
+    assert.doesNotMatch(source, /about\.cta\.soon|disabled:\s*true/);
+  }
+  const platformModal = fs.readFileSync(path.join(root, 'app/components/PlatformDownloadModal.tsx'), 'utf8');
+  assert.match(platformModal, /card\.id === "apple" \? appStoreUrls\[audience\]/);
+  assert.doesNotMatch(platformModal, /available:\s*false|card\.available|text\("Soon"/);
+  const seoContent = fs.readFileSync(path.join(root, 'app/components/SeoContentPage.tsx'), 'utf8');
+  assert.match(seoContent, /href=\{appStoreUrls\.player\}/);
+  for (const { code } of languages) {
+    const platforms = translateText(code, '- Android, iOS, Web.', '- Android, iOS, Web.');
+    const published = translateText(code, 'Google Play, App Store, Web.', 'Google Play, App Store, Web.');
+    assert.match(platforms, /Android, iOS,/);
+    assert.match(published, /Google Play, App Store,/);
+    assert.doesNotMatch(platforms + published, /\([^)]*\)/);
+  }
+});

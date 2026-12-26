@@ -5,6 +5,7 @@ import { localizeContent, translateDocumentText } from "../app/content-locales";
 import { PublicTopControls } from "./PublicTopControls";
 import { SiteFooter } from "./SiteFooter";
 import { getManagerPremiumFaq } from "../../lib/public-pricing";
+import { appStoreUrls } from "../../lib/public-app-links";
 import { usePublicExchangeRates } from "../app/use-public-exchange-rates";
 
 export type SeoFaqItem = {
@@ -105,7 +106,7 @@ export function SeoContentPage(props: SeoContentPageProps) {
                 {translateDocumentText("Descarcă aplicația din Google Play", language, "romanian")}
               </a>
               <a
-                href="https://www.sportme.ro/app"
+                href={appStoreUrls.player}
                 className="modern-cta-button rounded-[24px] border p-5 text-center text-base font-semibold transition hover:-translate-y-0.5"
               >
                 {translateDocumentText("Descarcă aplicația din App Store", language, "romanian")}
