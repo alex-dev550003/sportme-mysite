@@ -21,8 +21,12 @@ export const getServerLanguage = cache(async (): Promise<LanguageKey> => {
   return detectVisitorLanguage(country, preferredLocales);
 });
 
-// Use the current request country, not UI language or a cookie from an earlier visit.
+import { webMarkets } from "../../lib/public-pricing";
+
+// A visitor may override geolocation for the web quote. Checkout validates its own billing country.
 export const getServerVisitorCountry = cache(async (): Promise<string | null> => {
+  const selected = (await cookies()).get("sportmePremiumCountry")?.value;
+  if (selected && webMarkets.includes(selected)) return selected;
   const country = (await headers()).get("x-vercel-ip-country")?.toUpperCase();
   return country && /^[A-Z]{2}$/.test(country) ? country : null;
 });
