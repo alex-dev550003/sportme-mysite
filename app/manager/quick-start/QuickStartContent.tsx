@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { useI18n } from "../../app/i18n";
 import type { BaseLanguageKey } from "../../app/languages";
+import { WebCountry } from "../../components/WebCountry";
 import { getManagerPremiumPrices } from "../../../lib/public-pricing";
 import { localizeContent, translateDocumentText } from "../../app/content-locales";
 import { PublicGuideHeader } from "../../components/PublicGuideHeader";
@@ -701,6 +702,7 @@ export function QuickStartContent() {
             <h2 className="mt-3 text-3xl font-semibold leading-tight text-white md:text-4xl">{text.sections.subscriptionTitle}</h2>
             <div className="mt-5 space-y-3 text-base leading-7 text-white/72">
               <p>{premiumPrices.price}</p>
+              <WebCountry />
               {text.sections.subscriptionBody.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}

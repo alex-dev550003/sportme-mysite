@@ -1,5 +1,6 @@
 "use client";
 
+import { WebCountry } from "../components/WebCountry";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { useI18n } from "../app/i18n";
@@ -185,6 +186,7 @@ export default function AboutDeferredSections() {
                       <span className="pricing-plan-period whitespace-normal">/{premiumPrices.period}</span>
                     </div>
                   )}
+                  {plan.variant !== "free" && <WebCountry />}
                   <button type="button" onClick={() => setAccessTitle(plan.variant === "free" ? text("Start for FREE", "Începe GRATUIT") : text("Try for free - 30 days", "Testează gratuit - 30 zile"))} className="pricing-plan-button">
                     {plan.variant === "free" ? text("Start for FREE", "Începe GRATUIT") : text("Try for free - 30 days", "Testează gratuit - 30 zile")}
                   </button>

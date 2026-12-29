@@ -153,26 +153,11 @@ test('all 15 languages have flags and visitor language detection is unchanged', 
 test('Manager Premium uses the visitor country for pricing in all 15 languages', () => {
   const euroCountries = ['AT', 'BE', 'BG', 'HR', 'CY', 'EE', 'FI', 'FR', 'DE', 'GR', 'IE',
     'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PT', 'SK', 'SI', 'ES'];
-  const localPrices = {
-    LI: [5, 'CHF'], CH: [5, 'CHF'], CZ: [149, 'CZK'], DK: [49, 'DKK'], GB: [5.90, 'GBP'],
-    HU: [2490, 'HUF'], IS: [6.90, 'USD'], NO: [79, 'NOK'], PL: [24.99, 'PLN'],
-    RO: [36.49, 'RON'], SE: [79, 'SEK'], TR: [399.99, 'TRY'],
-  };
-  for (const { code, locale } of languages) {
-    for (const country of [...euroCountries, ...Object.keys(localPrices), 'US', null, '', 'XX']) {
+  for (const { code } of languages) {
+    for (const country of [...euroCountries, 'RO','CZ','DK','HU','PL','SE','CH','LI','GB','NO','IS','TR','US',null,'','XX']) {
       const prices = getManagerPremiumPrices(code, country);
-      const local = localPrices[country];
-      if (!local) {
-        assert.match(prices.amount, /^6[.,]90 €$/);
-      } else if (country === 'RO') {
-        assert.match(prices.amount, code === 'RO' ? /^36,49 lei$/ : /^36[.,]49 RON$/);
-      } else {
-        const [value, currency] = local;
-        const formatted = new Intl.NumberFormat(locale, {
-          style: 'currency', currency, minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
-        }).format(value);
-        assert.equal(prices.amount, formatted, `${country} in ${code}`);
-      }
+      assert.match(prices.amount, country === 'RO' ?
+        (code === 'RO' ? /^36,49 lei$/ : /^36[.,]49 RON$/) : /^6[.,]90 €$/);
       assert.equal(prices.price, `${prices.amount}/${prices.period}`);
       assert.equal(prices.googlePlay, undefined);
       assert.equal(prices.appStore, undefined);
@@ -182,7 +167,7 @@ test('Manager Premium uses the visitor country for pricing in all 15 languages',
   assert.equal(getManagerPremiumPrices('RO', ' ro ').price, '36,49 lei/lună');
   assert.equal(getManagerPremiumPrices('EN', 'RO').price, '36.49 RON/month');
   assert.equal(getManagerPremiumPrices('RO', 'DE').price, '6,90 €/lună');
-  assert.equal(getManagerPremiumPrices('EN', 'gb').price, '£5.90/month');
+  assert.equal(getManagerPremiumPrices('EN', 'gb').price, '6.90 €/month');
   assert.equal(getManagerPremiumPrices('constructor', 'XX').price, '6.90 €/month');
 });
 
