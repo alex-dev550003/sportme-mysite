@@ -4,6 +4,7 @@ type MonthlyPrice = readonly [value: number, currency: string];
 const defaultPrice: MonthlyPrice = [6.90, "EUR"];
 const countryPrices = new Map<string, MonthlyPrice>([
   ["CH", [5, "CHF"]],
+  ["LI", [5, "CHF"]],
   ["CZ", [149, "CZK"]],
   ["DK", [49, "DKK"]],
   ["GB", [5.90, "GBP"]],
