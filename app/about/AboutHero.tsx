@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState, type MouseEvent } from "react";
@@ -119,7 +120,7 @@ export function AboutHero({ availableShowcaseImages }: { availableShowcaseImages
           <nav className={`quickstart-nav modern-desktop-nav ${headerScrollProgress > 0 ? "is-scrolled" : ""} fixed inset-x-0 top-[env(safe-area-inset-top)] z-50 w-full rounded-none border py-2`} aria-label={text("Main navigation", "Navigare principală")}>
             <div className="relative mx-auto flex w-full max-w-[1040px] items-center gap-1 px-5 sm:gap-2 sm:px-6">
             <Link href="/" className="sportme-sidebar-brand flex shrink-0 items-center gap-1.5 rounded-[10px] px-1.5 py-1.5 sm:gap-2 sm:px-3" aria-label="SportMe">
-              <img src="/logo-512.png" alt="" className="h-6 w-6 rounded-[6px] sm:h-7 sm:w-7 sm:rounded-[7px]" />
+              <Image src="/logo-512.png" width={512} height={512} sizes="28px" alt="" className="h-6 w-6 rounded-[6px] sm:h-7 sm:w-7 sm:rounded-[7px]" />
               <span className="sportme-sidebar-wordmark"><span>sport</span><span className="sportme-sidebar-wordmark-me">me</span></span>
             </Link>
             <div className="modern-desktop-links ml-auto hidden items-center gap-1.5 lg:flex">

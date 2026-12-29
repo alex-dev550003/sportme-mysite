@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useI18n } from "../app/i18n";
 import { openCookieSettings } from "../utils/consent";
 
@@ -45,7 +46,7 @@ export function SiteFooter() {
           target="_blank"
           rel="noreferrer"
         >
-          <img src="/anpc-sal.png" alt="ANPC SAL" className="h-8 w-auto" />
+          <Image src="/anpc-sal.png" width={530} height={136} sizes="128px" alt="ANPC SAL" className="h-8 w-auto" />
         </a>
         <a
           className="inline-flex items-center rounded-lg border border-[#d8d1bf] bg-white px-2 py-1 shadow-sm transition hover:shadow-md"
@@ -53,7 +54,7 @@ export function SiteFooter() {
           target="_blank"
           rel="noreferrer"
         >
-          <img src="/anpc-sol.png" alt="ANPC SOL" className="h-8 w-auto" />
+          <Image src="/anpc-sol.png" width={516} height={144} sizes="128px" alt="ANPC SOL" className="h-8 w-auto" />
         </a>
       </div>
     </footer>
