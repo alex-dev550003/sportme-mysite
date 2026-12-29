@@ -150,24 +150,27 @@ test('all 15 languages have flags and visitor language detection is unchanged', 
   assert.equal(detectVisitorLanguage('RO', ['tr-TR']), 'TR');
 });
 
-test('Manager Premium advertises a single EUR price in all 15 languages and markets', () => {
+test('Manager Premium uses the visitor country for pricing in all 15 languages', () => {
   for (const { code } of languages) {
-    for (const country of ['RO', 'NL', 'GB', 'US', 'IS', 'LI', 'TR', null, '', 'XX']) {
+    for (const country of ['RO', ' ro ', 'DE', 'NL', 'GB', 'US', 'PL', 'IS', 'LI', 'TR', null, '', 'XX']) {
       const prices = getManagerPremiumPrices(code, country);
-      assert.match(prices.price, /6[.,]90 €\/.+/);
-      assert.equal(prices.price, getManagerPremiumPrices(code, null).price);
+      const inRomania = country === 'RO' || country === ' ro ';
+      assert.match(prices.amount, inRomania ? /^36[.,]49 (lei|RON)$/ : /^6[.,]90 €$/);
+      assert.equal(prices.price, `${prices.amount}/${prices.period}`);
       assert.equal(prices.googlePlay, undefined);
       assert.equal(prices.appStore, undefined);
       assert.equal(getManagerPremiumFaq(code, country).answer, prices.price);
     }
   }
-  assert.equal(getManagerPremiumPrices('RO', 'RO').price, '6,90 €/lună');
-  assert.equal(getManagerPremiumPrices('EN', 'RO').price, '6.90 €/month');
+  assert.equal(getManagerPremiumPrices('RO', 'RO').price, '36,49 lei/lună');
+  assert.equal(getManagerPremiumPrices('EN', 'RO').price, '36.49 RON/month');
+  assert.equal(getManagerPremiumPrices('RO', 'DE').price, '6,90 €/lună');
+  assert.equal(getManagerPremiumPrices('EN', 'GB').price, '6.90 €/month');
   assert.equal(getManagerPremiumPrices('constructor', 'XX').price, '6.90 €/month');
 });
 
 test('ECB reference data is parsed and only valid recent rates are used', () => {
-  const { parseEcbRates, getCountryCurrency, getExchangeRateCycle, isRecentRateDate } = load('lib/public-exchange-rates.ts');
+  const { parseEcbRates, getLocalEquivalent, getCountryCurrency, getExchangeRateCycle, isRecentRateDate } = load('lib/public-exchange-rates.ts');
   const date = new Date().toISOString().slice(0, 10);
   const snapshot = parseEcbRates(`<Cube><Cube time='${date}'><Cube currency='RON' rate='5.30'/><Cube rate="0.84" currency="GBP"/><Cube currency='PLN' rate='4.4'/><Cube currency='HUF' rate='365'/><Cube currency='USD' rate='1.07'/><Cube currency='TRY' rate='0'/><Cube currency='BAD' rate='not-a-rate'/></Cube></Cube>`);
   assert.equal(snapshot.date, date);
@@ -190,23 +193,10 @@ test('ECB reference data is parsed and only valid recent rates are used', () => 
   assert.equal(getExchangeRateCycle(new Date('2026-12-24T16:00:00Z')), '2026-12-24');
   assert.equal(getExchangeRateCycle(new Date('2026-07-07T14:59:00Z')), '2026-07-06');
   assert.equal(getExchangeRateCycle(new Date('2026-07-07T15:00:00Z')), '2026-07-07');
-  assert.equal(getManagerPremiumPrices('RO', 'RO', snapshot).price, '6,90 €/lună (≈ 36,57 lei)');
-  assert.equal(getManagerPremiumPrices('EN', 'RO', snapshot).price, '6.90 €/month (≈ 36.57 RON)');
-  assert.equal(getManagerPremiumPrices('EN', 'GB', snapshot).price, '6.90 €/month (≈ 5.80 GBP)');
-  assert.equal(getManagerPremiumPrices('EN', 'US', snapshot).price, '6.90 €/month (≈ 7.38 USD)');
-  for (const { code } of languages) {
-    for (const [country, currency] of [['RO', 'RON'], ['GB', 'GBP'], ['HU', 'HUF'], ['PL', 'PLN'], ['US', 'USD']]) {
-      const current = getManagerPremiumPrices(code, country, snapshot);
-      assert.match(current.price, /6[.,]90 €\/.+ \(≈ .+\)$/);
-      assert.ok(current.localEquivalent.endsWith(code === 'RO' && country === 'RO' ? 'lei' : currency));
-      assert.equal(getManagerPremiumFaq(code, country, snapshot).answer, current.price);
-    }
-    for (const country of ['DE', 'BG', 'TR', 'XX', null]) {
-      assert.equal(getManagerPremiumPrices(code, country, snapshot).price, getManagerPremiumPrices(code, null).price);
-    }
-    assert.equal(getManagerPremiumPrices(code, 'RO', { date: '2000-01-01', rates: { RON: 5.30 } }).localEquivalent, undefined);
-    assert.equal(getManagerPremiumPrices(code, 'RO', { date, rates: { RON: -5.30 } }).localEquivalent, undefined);
-  }
+  assert.equal(getLocalEquivalent(1, 'RO', 'ro-RO', 'RO', snapshot), '≈ 5,30 lei');
+  assert.equal(getLocalEquivalent(1, 'EN', 'en-GB', 'US', snapshot), '≈ 1.07 USD');
+  assert.equal(getLocalEquivalent(1, 'EN', 'en-GB', 'RO', { date: '2000-01-01', rates: { RON: 5.30 } }), undefined);
+  assert.equal(getLocalEquivalent(1, 'EN', 'en-GB', 'RO', { date, rates: { RON: -5.30 } }), undefined);
 });
 
 test('Both SportMe iOS apps are live in the public download and access menus', () => {
