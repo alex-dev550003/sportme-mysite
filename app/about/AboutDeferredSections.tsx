@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { WebCountry } from "../components/WebCountry";
 import dynamic from "next/dynamic";
 import { useState } from "react";
@@ -103,7 +104,7 @@ export default function AboutDeferredSections() {
             onClick={() => setAccessTitle(text("Open player app", "Acceseaza aplicatia jucatorilor"))}
             className="about-player-cta modern-cta-button mt-5 flex w-full cursor-pointer items-center gap-3 rounded-full border p-2.5 pl-4 text-left transition sm:gap-4 sm:p-4 sm:pl-6 lg:mt-6 lg:max-w-[620px]"
           >
-            <img src="/logo-512.png" alt="" className="h-10 w-10 rounded-[9px] sm:h-14 sm:w-14" />
+            <Image src="/logo-512.png" width={512} height={512} sizes="56px" alt="" className="h-10 w-10 rounded-[9px] sm:h-14 sm:w-14" />
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold leading-tight text-white sm:text-xl">
                 {text("Open player app", "Acceseaza aplicatia jucatorilor")}
