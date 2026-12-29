@@ -154,12 +154,12 @@ test('Manager Premium uses the visitor country for pricing in all 15 languages',
   const euroCountries = ['AT', 'BE', 'BG', 'HR', 'CY', 'EE', 'FI', 'FR', 'DE', 'GR', 'IE',
     'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PT', 'SK', 'SI', 'ES'];
   const localPrices = {
-    CH: [5, 'CHF'], CZ: [149, 'CZK'], DK: [49, 'DKK'], GB: [5.90, 'GBP'],
+    LI: [5, 'CHF'], CH: [5, 'CHF'], CZ: [149, 'CZK'], DK: [49, 'DKK'], GB: [5.90, 'GBP'],
     HU: [2490, 'HUF'], IS: [6.90, 'USD'], NO: [79, 'NOK'], PL: [24.99, 'PLN'],
     RO: [36.49, 'RON'], SE: [79, 'SEK'], TR: [399.99, 'TRY'],
   };
   for (const { code, locale } of languages) {
-    for (const country of [...euroCountries, ...Object.keys(localPrices), 'US', 'LI', null, '', 'XX']) {
+    for (const country of [...euroCountries, ...Object.keys(localPrices), 'US', null, '', 'XX']) {
       const prices = getManagerPremiumPrices(code, country);
       const local = localPrices[country];
       if (!local) {
