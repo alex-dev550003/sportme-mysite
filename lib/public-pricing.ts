@@ -1,6 +1,20 @@
-// The visitor's country chooses the fixed tariff. The language only formats it.
-const monthlyPriceRON = 36.49;
-const monthlyPriceEUR = 6.90;
+// Standard monthly prices for new subscriptions, selected by visitor country.
+// Countries without a specific tariff (including unknown locations) use EUR.
+type MonthlyPrice = readonly [value: number, currency: string];
+const defaultPrice: MonthlyPrice = [6.90, "EUR"];
+const countryPrices = new Map<string, MonthlyPrice>([
+  ["CH", [5, "CHF"]],
+  ["CZ", [149, "CZK"]],
+  ["DK", [49, "DKK"]],
+  ["GB", [5.90, "GBP"]],
+  ["HU", [2490, "HUF"]],
+  ["IS", [6.90, "USD"]],
+  ["NO", [79, "NOK"]],
+  ["PL", [24.99, "PLN"]],
+  ["RO", [36.49, "RON"]],
+  ["SE", [79, "SEK"]],
+  ["TR", [399.99, "TRY"]],
+]);
 
 const pricingCopy = {
   RO: ["ro-RO", "lună", "Cât costă SportMe Manager Premium?"],
@@ -28,13 +42,19 @@ function getPricingCopy(language: string) {
 
 export function getManagerPremiumPrices(language: string, country?: string | null) {
   const [locale, period] = getPricingCopy(language);
-  const inRomania = country?.trim().toUpperCase() === "RO";
-  const value = new Intl.NumberFormat(locale, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(inRomania ? monthlyPriceRON : monthlyPriceEUR);
-  const currency = inRomania ? (language === "RO" ? "lei" : "RON") : "€";
-  const amount = `${value} ${currency}`;
+  const [value, currency] = countryPrices.get(country?.trim().toUpperCase() ?? "") ?? defaultPrice;
+  const digits = Number.isInteger(value) ? 0 : 2;
+  const format = { minimumFractionDigits: digits, maximumFractionDigits: digits };
+
+  // Keep the site's established € and lei labels. Localize other currencies
+  // with their standard symbol or currency code for the selected language.
+  let amount: string;
+  if (currency === "EUR" || currency === "RON") {
+    const unit = currency === "EUR" ? "€" : language === "RO" ? "lei" : "RON";
+    amount = `${new Intl.NumberFormat(locale, format).format(value)} ${unit}`;
+  } else {
+    amount = new Intl.NumberFormat(locale, { ...format, style: "currency", currency }).format(value);
+  }
 
   return { price: `${amount}/${period}`, amount, period };
 }

@@ -2086,6 +2086,7 @@ body * {
 
 .about-pricing-section .pricing-plan-price-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 6px;
   margin-top: 18px;
