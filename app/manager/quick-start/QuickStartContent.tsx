@@ -4,7 +4,6 @@ import { useMemo } from "react";
 import { useI18n } from "../../app/i18n";
 import type { BaseLanguageKey } from "../../app/languages";
 import { getManagerPremiumPrices } from "../../../lib/public-pricing";
-import { usePublicExchangeRates } from "../../app/use-public-exchange-rates";
 import { localizeContent, translateDocumentText } from "../../app/content-locales";
 import { PublicGuideHeader } from "../../components/PublicGuideHeader";
 import { SiteFooter } from "../../components/SiteFooter";
@@ -636,8 +635,7 @@ function SectionHeader({ id, eyebrow, title }: { id: string; eyebrow: string; ti
 
 export function QuickStartContent() {
   const { language, locale, visitorCountry } = useI18n();
-  const exchangeRates = usePublicExchangeRates(visitorCountry);
-  const premiumPrices = getManagerPremiumPrices(language, visitorCountry, exchangeRates);
+  const premiumPrices = getManagerPremiumPrices(language, visitorCountry);
   const text = useMemo(() => localizeContent(copy[language === "RO" ? "RO" : "EN"], language), [language]);
   const structuredData = useMemo(
     () => ({

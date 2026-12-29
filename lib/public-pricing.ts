@@ -1,7 +1,5 @@
-import { getLocalEquivalent, type ExchangeRates } from "./public-exchange-rates";
-
-// The public site advertises one monthly Premium reference price in EUR.
-// Actual checkout currency and billing are handled separately by each provider.
+// The visitor's country chooses the fixed tariff. The language only formats it.
+const monthlyPriceRON = 36.49;
 const monthlyPriceEUR = 6.90;
 
 const pricingCopy = {
@@ -28,20 +26,22 @@ function getPricingCopy(language: string) {
     : pricingCopy.EN;
 }
 
-export function getManagerPremiumPrices(language: string, country?: string | null, snapshot?: ExchangeRates | null) {
+export function getManagerPremiumPrices(language: string, country?: string | null) {
   const [locale, period] = getPricingCopy(language);
-  const amount = new Intl.NumberFormat(locale, {
+  const inRomania = country?.trim().toUpperCase() === "RO";
+  const value = new Intl.NumberFormat(locale, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }).format(monthlyPriceEUR);
+  }).format(inRomania ? monthlyPriceRON : monthlyPriceEUR);
+  const currency = inRomania ? (language === "RO" ? "lei" : "RON") : "€";
+  const amount = `${value} ${currency}`;
 
-  const localEquivalent = getLocalEquivalent(monthlyPriceEUR, language, locale, country, snapshot);
-  return { price: `${amount} €/${period}${localEquivalent ? ` (${localEquivalent})` : ""}`, amount: `${amount} €`, period, localEquivalent };
+  return { price: `${amount}/${period}`, amount, period };
 }
 
-export function getManagerPremiumFaq(language: string, country?: string | null, snapshot?: ExchangeRates | null) {
+export function getManagerPremiumFaq(language: string, country?: string | null) {
   return {
     question: getPricingCopy(language)[2],
-    answer: getManagerPremiumPrices(language, country, snapshot).price,
+    answer: getManagerPremiumPrices(language, country).price,
   };
 }
